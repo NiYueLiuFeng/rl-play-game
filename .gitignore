@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.coverage
+.pytest_cache/
+runs/
+
+# Local upstream history and separately licensed runtime
+/src/official/.hok_env.git/
+license.dat
+/hok_env_gamecore/
+
+# Download Wine only for local Linux Gamecore builds
+/src/official/hok_env/3rd/wine_debs/
