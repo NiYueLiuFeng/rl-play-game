@@ -51,6 +51,26 @@ class Android:
             self._adb("shell", "input", "swipe", *pixels, "180")
 
 
+class LiveAndroid(Android):
+    def __enter__(self):
+        from .live import frames, video_command
+        self.stream = frames(video_command(self.serial))
+        return self
+
+    def __exit__(self, *exc):
+        self.stream.close()
+
+    def capture(self):
+        frame = next(self.stream)
+        if frame.width <= frame.height:
+            raise ValueError("Expected a landscape game screen")
+        size = frame.width, frame.height
+        if self.size and size != self.size:
+            raise ValueError("Display size changed. Check control calibration.")
+        self.size = size
+        return frame.to_image()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", required=True)

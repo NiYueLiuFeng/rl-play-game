@@ -61,13 +61,13 @@ class PhoneTests(unittest.TestCase):
 
 
 class VisualTrainingTests(unittest.TestCase):
-    def test_gpu_and_preview(self):
+    def test_training_and_preview(self):
+        if Image is None:
+            self.skipTest("Requires Pillow")
         try:
             import torch
         except ModuleNotFoundError:
             self.skipTest("Requires PyTorch")
-        if not torch.cuda.is_available():
-            self.skipTest("Requires CUDA")
         from src.vision.policy import play, train
 
         with TemporaryDirectory() as tmp:

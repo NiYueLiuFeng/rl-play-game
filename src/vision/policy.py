@@ -9,7 +9,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from .phone import Android, Phone
+from .phone import LiveAndroid, Phone
 
 
 def encode(frame):
@@ -43,16 +43,16 @@ def network(classes):
 
 
 def train(data, output, epochs):
-    if not torch.cuda.is_available():
-        raise SystemExit("Training requires a CUDA GPU")
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"Training on {device}")
     frames = Frames(data)
     loader = DataLoader(frames, batch_size=32, shuffle=True)
-    model = network(len(frames.labels)).cuda()
+    model = network(len(frames.labels)).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
     for epoch in range(epochs):
         total = 0.0
         for images, labels in loader:
-            loss = nn.functional.cross_entropy(model(images.cuda()), labels.cuda())
+            loss = nn.functional.cross_entropy(model(images.to(device)), labels.to(device))
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
@@ -97,7 +97,8 @@ def main():
         if not args.serial:
             parser.error("play requires --serial")
         controls = json.loads(args.execute.read_text()) if args.execute else None
-        play(Android(args.serial), args.model, args.steps, controls)
+        with LiveAndroid(args.serial) as phone:
+            play(phone, args.model, args.steps, controls)
 
 
 if __name__ == "__main__":
